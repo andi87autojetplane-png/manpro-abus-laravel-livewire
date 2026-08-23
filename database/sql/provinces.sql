@@ -1,0 +1,74 @@
+/*
+ Navicat Premium Dump SQL
+
+ Source Server         : AbusApp
+ Source Server Type    : MySQL
+ Source Server Version : 80041 (8.0.41)
+ Source Host           : localhost:3306
+ Source Schema         : clinic-app
+
+ Target Server Type    : MySQL
+ Target Server Version : 80041 (8.0.41)
+ File Encoding         : 65001
+
+ Date: 23/08/2026 08:58:59
+*/
+
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- ----------------------------
+-- Table structure for provinces
+-- ----------------------------
+DROP TABLE IF EXISTS `provinces`;
+CREATE TABLE `provinces`  (
+  `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
+  `country_id` bigint UNSIGNED NOT NULL,
+  `province_code` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `name` varchar(60) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`) USING BTREE,
+  INDEX `provinces_country_id_foreign`(`country_id` ASC) USING BTREE,
+  CONSTRAINT `provinces_country_id_foreign` FOREIGN KEY (`country_id`) REFERENCES `countries` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
+) ENGINE = InnoDB AUTO_INCREMENT = 95 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of provinces
+-- ----------------------------
+INSERT INTO `provinces` VALUES (11, 86, '11', 'ACEH', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (12, 86, '12', 'SUMATERA UTARA', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (13, 86, '13', 'SUMATERA BARAT', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (14, 86, '14', 'RIAU', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (15, 86, '15', 'JAMBI', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (16, 86, '16', 'SUMATERA SELATAN', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (17, 86, '17', 'BENGKULU', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (18, 86, '18', 'LAMPUNG', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (19, 86, '19', 'KEPULAUAN BANGKA BELITUNG', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (21, 86, '21', 'KEPULAUAN RIAU', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (31, 86, '31', 'DKI JAKARTA', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (32, 86, '32', 'JAWA BARAT', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (33, 86, '33', 'JAWA TENGAH', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (34, 86, '34', 'DI YOGYAKARTA', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (35, 86, '35', 'JAWA TIMUR', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (36, 86, '36', 'BANTEN', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (51, 86, '51', 'BALI', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (52, 86, '52', 'NUSA TENGGARA BARAT', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (53, 86, '53', 'NUSA TENGGARA TIMUR', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (61, 86, '61', 'KALIMANTAN BARAT', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (62, 86, '62', 'KALIMANTAN TENGAH', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (63, 86, '63', 'KALIMANTAN SELATAN', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (64, 86, '64', 'KALIMANTAN TIMUR', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (65, 86, '65', 'KALIMANTAN UTARA', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (71, 86, '71', 'SULAWESI UTARA', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (72, 86, '72', 'SULAWESI TENGAH', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (73, 86, '73', 'SULAWESI SELATAN', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (74, 86, '74', 'SULAWESI TENGGARA', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (75, 86, '75', 'GORONTALO', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (76, 86, '76', 'SULAWESI BARAT', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (81, 86, '81', 'MALUKU', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (82, 86, '82', 'MALUKU UTARA', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (91, 86, '91', 'PAPUA BARAT', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+INSERT INTO `provinces` VALUES (94, 86, '94', 'PAPUA', '2024-10-12 17:10:18', '2024-10-12 17:10:18');
+
+SET FOREIGN_KEY_CHECKS = 1;
