@@ -1,18 +1,20 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="en" class="scroll-smooth">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $title ?? 'Proyek Aplikasi Kita' }}</title>
+    <title>{{ $title ?? 'ConstructPro - Manajemen Konstruksi & Pengadaan' }}</title>
 
-    <!-- Memuat Tailwind CSS dan JS -->
+    <!-- Fonts & Icons -->
+    <link rel="icon" type="image/x-icon" href="{{ asset('logo.ico') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-gray-100 text-gray-900 antialiased">
+<body class="bg-background text-on-background font-body-md min-h-screen flex flex-col antialiased selection:bg-on-tertiary-container selection:text-white">
 
-    <div class="container mx-auto p-4">
-        {{ $slot }}
-    </div>
+    {{ $slot }}
 
 </body>
 </html>
