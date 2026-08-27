@@ -22,10 +22,14 @@ class AuthController extends Controller
             ->orWhere('phone_number', $request->login)
             ->first();
 
+        // 1. Use a generic error to prevent User Enumeration attacks
+        $genericAuthError = [
+            'message' => 'Kredensial login tidak valid.'
+        ];
+
+        // 2. Return 401 Unauthorized instead of 404
         if (!$user) {
-            return response()->json([
-                'message' => 'Kredensial login tidak ditemukan.'
-            ], 404);
+            return response()->json($genericAuthError, 401);
         }
 
         if (!$user->is_active) {
@@ -44,6 +48,9 @@ class AuthController extends Controller
         if (!Hash::check($request->password, $user->password)) {
             $user->increment('failed_login_attempts');
 
+            // Refresh the model so the instance reflects the newly incremented value
+            $user->refresh();
+
             if ($user->failed_login_attempts >= 3) {
                 $user->update([
                     'locked_until' => now()->addMinutes(5),
@@ -55,12 +62,12 @@ class AuthController extends Controller
                 ], 429);
             }
 
-            return response()->json([
-                'message' => 'Password salah.',
+            return response()->json(array_merge($genericAuthError, [
                 'remaining_attempts' => 3 - $user->failed_login_attempts
-            ], 401);
+            ]), 401);
         }
 
+        // Reset attempts on successful login
         $user->update([
             'failed_login_attempts' => 0,
             'locked_until' => null,

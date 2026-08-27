@@ -20,10 +20,10 @@
                     href="#harga">Harga</a>
             </nav>
 
-            <button
-                class="font-label-md text-label-md font-bold px-lg py-sm bg-primary-container text-on-primary rounded hover:bg-surface-variant hover:text-primary-container transition-colors duration-200 cursor-pointer active:scale-95">
+            <a href="{{ route('login') }}"
+                class="font-label-md text-label-md font-bold px-lg py-sm bg-primary-container text-on-primary rounded hover:bg-surface-variant hover:text-primary-container transition-colors duration-200 cursor-pointer active:scale-95 inline-block text-center">
                 Login/Register
-            </button>
+            </a>
         </div>
     </header>
     <main class="flex-grow flex flex-col w-full">

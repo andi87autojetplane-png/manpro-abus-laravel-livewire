@@ -23,6 +23,8 @@
 </head>
 
 <body class="font-body bg-paper text-ink antialiased">
+    <x-top-loader />
+
     {{ $slot }}
 
     @livewireScripts
