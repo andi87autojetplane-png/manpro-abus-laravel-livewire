@@ -26,9 +26,11 @@ return new class extends Migration
 
             $table->string('password');
 
-            // Kolom untuk keamanan Lockout (Maks 3 kali gagal, tunggu 5 menit)
+            // Kolom untuk keamanan Lockout
             $table->integer('failed_login_attempts')->default(0);
+            $table->unsignedTinyInteger('lockout_cycles')->default(0);
             $table->timestamp('locked_until')->nullable();
+            $table->boolean('password_reset_required')->default(false);
             $table->boolean('is_active')->default(true);
 
             $table->rememberToken();

@@ -148,7 +148,9 @@ return [
      * (view the latest version of this package's migration file)
      */
 
-    'teams' => false,
+    'teams' => true,
+    'column_names' => [
+    'team_foreign_key' => 'company_id',
 
     /*
      * The class to use to resolve the permissions team id

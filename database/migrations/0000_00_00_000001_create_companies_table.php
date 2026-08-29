@@ -41,8 +41,13 @@ return new class extends Migration
             $table->string('situs_web', 150)->nullable()->comment('Situs web perusahaan');
 
             // Status & Timestamps
-            $table->string('logo')->nullable()->comment('Path URL untuk logo perusahaan');
+           $table->string('logo')->nullable()->comment('Path URL untuk logo perusahaan');
             $table->boolean('is_active')->default(true);
+
+            $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
+            $table->text('rejection_reason')->nullable();
+            $table->timestamp('approved_at')->nullable();
+            $table->unsignedBigInteger('approved_by')->nullable();
             $table->timestamps();
             $table->softDeletes(); // Fitur soft delete agar data tidak benar-benar hilang saat dihapus
         });

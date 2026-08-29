@@ -6,11 +6,13 @@ use App\Models\User;
 use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Livewire\Component;
 
+#[Layout('layouts.guest')]
 class Login extends Component
 {
-    public string $login = ''; // Bisa diisi Username, Email, atau Phone Number
+    public string $login = '';
     public string $password = '';
     public bool $remember = false;
 
@@ -21,72 +23,91 @@ class Login extends Component
 
     public function authenticate()
     {
-        $this->validate();
+        try {
+            $this->validate();
 
-        // Cari user berdasarkan Email, Username, atau Phone Number
-        $user = User::where('email', $this->login)
-            ->orWhere('username', $this->login)
-            ->orWhere('phone_number', $this->login)
-            ->first();
+            $user = User::where(function ($query) {
+                $query->where('email', $this->login)
+                    ->orWhere('username', $this->login)
+                    ->orWhere('phone_number', $this->login);
+            })->first();
 
-        // 1. Validasi Jika User Tidak Ditemukan
-        if (!$user) {
-            $this->addError('login', 'Akun tidak ditemukan atau kredensial salah.');
-            return;
-        }
-
-        // 2. Cek Akun Aktif/Non-Aktif
-        if (!$user->is_active) {
-            $this->addError('login', 'Akun Anda dinonaktifkan. Silakan hubungi administrator.');
-            return;
-        }
-
-        // 3. Cek Status Lockout (Gagal 3x, tunggu 5 menit)
-        if ($user->isLocked()) {
-            $minutesLeft = now()->diffInMinutes($user->locked_until) + 1;
-            $this->addError('login', "Akun terblokir sementara karena 3x gagal login. Coba lagi dalam {$minutesLeft} menit.");
-            return;
-        }
-
-        // 4. Verifikasi Password
-        if (!Hash::check($this->password, $user->password)) {
-            $user->increment('failed_login_attempts');
-
-            // Jika percobaan gagal sudah mencapai 3 kali
-            if ($user->failed_login_attempts >= 3) {
-                $user->update([
-                    'locked_until' => now()->addMinutes(5),
-                    'failed_login_attempts' => 0 // Reset hitungan agar hitung baru setelah 5 menit
-                ]);
-
-                $this->addError('login', 'Anda telah salah memasukkan password 3 kali. Akun terkunci selama 5 menit.');
-            } else {
-                $remaining = 3 - $user->failed_login_attempts;
-                $this->addError('login', "Password salah! Kesempatan tersisa: {$remaining} kali lagi.");
+            if (!$user) {
+                $this->dispatch('notify', type: 'error', message: 'Akun tidak ditemukan atau kredensial salah.');
+                $this->addError('login', 'Akun tidak ditemukan atau kredensial salah.');
+                return;
             }
 
-            return;
+            if (!$user->is_active) {
+                $this->dispatch('notify', type: 'error', message: 'Akun Anda dinonaktifkan. Silakan hubungi administrator.');
+                $this->addError('login', 'Akun Anda dinonaktifkan.');
+                return;
+            }
+
+            if ($user->isLocked()) {
+                if ($user->password_reset_required) {
+                    $waktu = $user->locked_until->translatedFormat('d M Y, H:i');
+                    $msg = "Akun terkunci karena 9x gagal login. Coba lagi setelah {$waktu}, atau reset password.";
+                } else {
+                    $minutesLeft = now()->diffInMinutes($user->locked_until) + 1;
+                    $msg = "Akun terblokir sementara. Coba lagi dalam {$minutesLeft} menit.";
+                }
+                $this->dispatch('notify', type: 'warning', message: $msg);
+                $this->addError('login', $msg);
+                return;
+            }
+
+            if ($user->password_reset_required) {
+                $msg = 'Demi keamanan, Anda wajib mereset password sebelum bisa login kembali.';
+                $this->dispatch('notify', type: 'warning', message: $msg);
+                $this->addError('login', $msg);
+                return;
+            }
+
+            if (!Hash::check($this->password, $user->password)) {
+                $user->registerFailedAttempt();
+                $user->refresh();
+
+                if ($user->password_reset_required) {
+                    $msg = 'Anda telah 9 kali salah password. Akun dikunci 1x24 jam.';
+                } elseif ($user->locked_until) {
+                    $msg = 'Anda telah salah memasukkan password 3 kali. Akun terkunci 5 menit.';
+                } else {
+                    $remaining = 3 - $user->failed_login_attempts;
+                    $msg = "Password salah! Kesempatan tersisa: {$remaining} kali lagi.";
+                }
+                $this->dispatch('notify', type: 'error', message: $msg);
+                $this->addError('login', $msg);
+                return;
+            }
+
+            // Login berhasil
+            $user->clearLockout();
+            Auth::login($user, $this->remember);
+            session()->regenerate();
+
+            $this->dispatch('notify', type: 'success', message: 'Login berhasil! Mengalihkan ke dashboard...', duration: 1500);
+
+            if ($user->company_id && $user->company && $user->company->status !== 'approved') {
+                return redirect()->route('company.pending');
+            }
+
+            if ($user->hasAnyRole(['super-admin', 'system-support', 'system-auditor'])) {
+                return redirect()->intended(route('admin.dashboard'));
+            }
+
+            return redirect()->intended(route('dashboard'));
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e; // biarkan validasi form berjalan normal
+        } catch (\Throwable $e) {
+            Log::error('Login error: ' . $e->getMessage(), ['exception' => $e]);
+            $this->dispatch('notify', type: 'error', message: 'Terjadi kesalahan sistem. Silakan coba lagi atau hubungi administrator.');
         }
-
-        // 5. Login Berhasil - Reset Kunci & Attempt
-        $user->update([
-            'failed_login_attempts' => 0,
-            'locked_until' => null,
-        ]);
-
-        Auth::login($user, $this->remember);
-        session()->regenerate();
-
-        // Redireksi berdasarkan Role/Akses User
-        if ($user->hasAnyRole(['SuperAdmin', 'Administrator', 'Moderator'])) {
-            return redirect()->intended('/admin/dashboard');
-        }
-
-        return redirect()->intended('/dashboard');
     }
 
     public function render()
     {
-        return view('livewire.auth.login')->layout('layouts.guest');
+        return view('livewire.auth.login');
     }
 }

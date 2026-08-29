@@ -12,7 +12,9 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Layout;
 
+#[Layout('layouts.guest')]
 class RegisterCompany extends Component
 {
     // --- State Perusahaan ---
@@ -121,10 +123,11 @@ class RegisterCompany extends Component
                 'nib' => $this->nib,
                 'npwp' => $this->npwp,
                 'alamat_lengkap' => $this->alamat_lengkap,
-                'village_id' => $village->id, // Simpan ID Relasinya
+                'village_id' => $village->id,
                 'email_perusahaan' => $this->email_perusahaan,
                 'nomor_telepon' => $this->nomor_telepon,
                 'is_active' => true,
+                'status' => 'pending', // Menunggu approval admin
             ]);
 
             // 3. Buat Data User (Pemilik/Admin)[cite: 2]
@@ -145,9 +148,10 @@ class RegisterCompany extends Component
 
             // 5. Auto Login user yang baru daftar
             Auth::login($user);
+            session()->regenerate();
 
             // 6. Redirect ke halaman Dashboard menggunakan navigasi Livewire
-            return $this->redirect('/dashboard', navigate: true);
+            return $this->redirect(route('company.pending'), navigate: true);
 
         } catch (\Exception $e) {
             DB::rollBack();

@@ -51,12 +51,14 @@
                 <div class="relative" @click.away="openProfile = false">
                     <button @click="openProfile = !openProfile" class="flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-slate-100 transition border border-transparent hover:border-slate-200">
                         <div class="w-8 h-8 rounded-lg bg-slate-900 text-white text-xs font-bold flex items-center justify-center shadow-sm">
-                            {{ strtoupper(substr(auth()->user()->name ?? 'Admin', 0, 2)) }}
+                            {{ strtoupper(substr(auth()->user()?->name ?? 'Admin', 0, 2)) }}
                         </div>
                         <div class="hidden sm:block text-left">
-                            <p class="text-xs font-bold text-slate-800 leading-none">{{ auth()->user()->name ?? 'Administrator' }}</p>
+                            <p class="text-xs font-bold text-slate-800 leading-none">
+                                {{ auth()->user()?->name ?? 'Administrator' }}
+                            </p>
                             <p class="text-[10px] font-medium text-slate-500 mt-1 leading-none">
-                                {{ auth()->user()->roles->first()->name ?? 'Company Admin' }}
+                                {{ auth()->user()?->roles?->first()?->name ?? 'Company Admin' }}
                             </p>
                         </div>
                         <span class="material-symbols-outlined text-slate-400 text-lg transition-transform duration-200" :class="{ 'rotate-180': openProfile }">expand_more</span>
